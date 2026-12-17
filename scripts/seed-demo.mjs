@@ -208,7 +208,7 @@ try {
             days_of_week, start_time, end_time, term_start_date, term_end_date, faculty_account_id
           ) VALUES (
             ${c.code}, ${c.title}, ${c.department}, ${c.semester}, ${c.section}, ${c.room},
-            ${tx.array(c.daysOfWeek)}, ${c.startTime}, ${c.endTime},
+            ${`{${c.daysOfWeek.join(",")}}`}::smallint[], ${c.startTime}, ${c.endTime},
             ${termStart}::date, ${termEnd}::date, ${c.facultyId}::uuid
           )
           RETURNING id
