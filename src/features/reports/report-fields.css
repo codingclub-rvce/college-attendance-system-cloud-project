@@ -53,7 +53,8 @@
 }
 
 .report-field-menu {
-  z-index: 5;
+  z-index: 80;
+  pointer-events: auto;
   box-sizing: border-box;
   padding: 0.35rem;
   border: 1px solid var(--line-strong);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   ChalkboardTeacherIcon,
+  CloudIcon,
   IdentificationCardIcon,
 } from "@phosphor-icons/react/ssr";
 import { CollegeCredit, CollegeEmblem, CollegeMark } from "@/features/brand/brand";
@@ -29,6 +30,9 @@ export default async function HomePage() {
             <div className="website-scanner-actions">
               <Link className="sx-primary website-action" href="/faculty">
                 Go to class calendar
+              </Link>
+              <Link className="sx-secondary website-action" href="/faculty/cloud">
+                Cloud syllabus map
               </Link>
               <Link className="sx-secondary website-action" href="/faculty/settings">
                 Account &amp; passwords
@@ -95,6 +99,20 @@ export default async function HomePage() {
                   classes.
                 </span>
                 <span className="home-route-note">No sign-in needed</span>
+              </span>
+              <ArrowRightIcon className="home-route-arrow" size={20} aria-hidden />
+            </Link>
+            <Link className="home-route" href="/cloud">
+              <span className="home-route-icon">
+                <CloudIcon size={24} aria-hidden />
+              </span>
+              <span className="home-route-copy">
+                <span className="home-route-title">Cloud syllabus map · IS355TBD</span>
+                <span className="home-route-description">
+                  Inspect how Units I–V, Cloudonomics, SOA APIs, and container capacity map to this
+                  system.
+                </span>
+                <span className="home-route-note">Live telemetry &amp; SOA probe</span>
               </span>
               <ArrowRightIcon className="home-route-arrow" size={20} aria-hidden />
             </Link>

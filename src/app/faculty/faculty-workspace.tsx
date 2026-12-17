@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FacultyBoot, FacultyTransition, type LoadingShape } from "./faculty-feedback";
 
-type FacultySection = "home" | "classes" | "students" | "reports" | "settings";
+type FacultySection = "home" | "classes" | "students" | "reports" | "cloud" | "settings";
 
 export function FacultyWorkspace({
   title,
@@ -29,7 +29,7 @@ export function FacultyWorkspace({
     <>
       <h1
         className={
-          ["Classes", "Students", "Reports", "Settings"].includes(title)
+          ["Classes", "Students", "Reports", "Cloud Map", "Settings"].includes(title)
             ? "website-admin-title sr-only"
             : "website-admin-title"
         }

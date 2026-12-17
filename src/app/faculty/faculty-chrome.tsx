@@ -7,6 +7,7 @@ import { Drawer } from "vaul";
 import {
   CalendarBlankIcon,
   ChartBarIcon,
+  CloudIcon,
   GearSixIcon,
   ListIcon,
   UsersThreeIcon,
@@ -18,11 +19,12 @@ import { TabNav } from "@/features/faculty-ui/tabs";
 import { ThemeToggle } from "@/features/faculty-ui/theme-toggle";
 import { FacultyScroll } from "./faculty-feedback";
 
-type Section = "classes" | "students" | "reports" | "settings" | "home";
+type Section = "classes" | "students" | "reports" | "cloud" | "settings" | "home";
 
 function sectionOf(pathname: string): Section {
   if (pathname.startsWith("/faculty/students")) return "students";
   if (pathname.startsWith("/faculty/reports")) return "reports";
+  if (pathname.startsWith("/faculty/cloud")) return "cloud";
   if (pathname.startsWith("/faculty/settings")) return "settings";
   if (
     pathname === "/faculty" ||
@@ -38,6 +40,7 @@ const LINKS = [
   { href: "/faculty", label: "Classes", section: "classes", Icon: CalendarBlankIcon },
   { href: "/faculty/students", label: "Students", section: "students", Icon: UsersThreeIcon },
   { href: "/faculty/reports", label: "Reports", section: "reports", Icon: ChartBarIcon },
+  { href: "/faculty/cloud", label: "Cloud Map", section: "cloud", Icon: CloudIcon },
   { href: "/faculty/settings", label: "Settings", section: "settings", Icon: GearSixIcon },
 ] as const;
 
@@ -125,6 +128,7 @@ export function FacultyChrome({
               { href: "/faculty", label: "Classes", active: section === "classes" },
               { href: "/faculty/students", label: "Students", active: section === "students" },
               { href: "/faculty/reports", label: "Reports", active: section === "reports" },
+              { href: "/faculty/cloud", label: "Cloud Map", active: section === "cloud" },
               { href: "/faculty/settings", label: "Settings", active: section === "settings" },
             ]}
           />

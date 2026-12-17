@@ -145,12 +145,14 @@ export function VerificationForm({
   const lastCameraScanRef = useRef<{ value: string; at: number } | null>(null);
   const recordLockRef = useRef(false);
 
+  const { stop: stopCamera } = cameraSession;
+
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
-      cameraSession.stop();
+      stopCamera();
     };
-  }, [cameraSession]);
+  }, [stopCamera]);
 
   function switchMode(next: EntryMode) {
     if (next === "manual") cameraSession.stop();
@@ -728,7 +730,10 @@ function PublicVerifyOutcomeCard({ outcome }: { outcome: VerifyOutcome }) {
             {data.upcomingClasses.map((session: StudentUpcomingClass) => (
               <li key={session.id} className="timetable-item">
                 <span className="timetable-item-title">
-                  {session.courseCode ? `${session.courseCode}: ` : ""}
+                  {session.courseCode &&
+                  !session.title.toUpperCase().startsWith(session.courseCode.toUpperCase())
+                    ? `${session.courseCode}: `
+                    : ""}
                   {session.title}
                 </span>
                 <span className="timetable-item-meta">

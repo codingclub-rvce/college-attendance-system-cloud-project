@@ -83,6 +83,13 @@ function monthGridRange(anchorYmd: string): {
   };
 }
 
+function formatClassLabel(item: { title: string; courseCode: string | null }): string {
+  if (!item.courseCode) return item.title;
+  return item.title.toUpperCase().startsWith(item.courseCode.toUpperCase())
+    ? item.title
+    : `${item.courseCode} · ${item.title}`;
+}
+
 export function WeeklyCalendar({
   initialItems,
   initialWeekStart,
@@ -102,7 +109,8 @@ export function WeeklyCalendar({
   );
   const [mobileShowAll, setMobileShowAll] = useState(false);
   const [courseFilter, setCourseFilter] = useState("");
-  const [items, setItems] = useState<ClassSessionObject[]>(initialItems);
+  const [fetchedItems, setFetchedItems] = useState<ClassSessionObject[] | null>(null);
+  const [stateOverrides, setStateOverrides] = useState<Record<string, ClassState>>({});
   const [error, setError] = useState("");
   const [selectedClass, setSelectedClass] = useState<ClassSessionObject | null>(null);
   const mounted = useSyncExternalStore(
@@ -115,14 +123,17 @@ export function WeeklyCalendar({
   const monthMeta = monthGridRange(anchorYmd);
   const rangeStart = mode === "week" ? weekStart : monthMeta.fromYmd;
   const rangeEnd = mode === "week" ? addDaysYmd(weekStart, 7) : monthMeta.toYmd;
+  const initialKey = `week|${initialWeekStart}|${addDaysYmd(initialWeekStart, 7)}|`;
   const queryKey = `${mode}|${rangeStart}|${rangeEnd}|${courseFilter}`;
-  const [loadedKey, setLoadedKey] = useState(
-    `week|${initialWeekStart}|${addDaysYmd(initialWeekStart, 7)}|`,
+  const [loadedKey, setLoadedKey] = useState(initialKey);
+  const loading = queryKey !== initialKey && queryKey !== loadedKey;
+  const baseItems = queryKey === initialKey ? initialItems : (fetchedItems ?? []);
+  const items = baseItems.map((c) =>
+    stateOverrides[c.id] ? { ...c, state: stateOverrides[c.id]! } : c,
   );
-  const loading = queryKey !== loadedKey;
 
   useEffect(() => {
-    if (queryKey === loadedKey) return;
+    if (queryKey === initialKey || queryKey === loadedKey) return;
     let cancelled = false;
     const params = new URLSearchParams({
       from: `${rangeStart}T00:00:00+05:30`,
@@ -135,7 +146,7 @@ export function WeeklyCalendar({
         if (!res.ok) throw new Error(body?.error?.message ?? "Could not load class calendar.");
         if (!cancelled) {
           setError("");
-          setItems(body.data.items ?? []);
+          setFetchedItems(body.data.items ?? []);
           setLoadedKey(queryKey);
         }
       })
@@ -148,7 +159,7 @@ export function WeeklyCalendar({
     return () => {
       cancelled = true;
     };
-  }, [queryKey, loadedKey, rangeStart, rangeEnd, courseFilter]);
+  }, [queryKey, initialKey, loadedKey, rangeStart, rangeEnd, courseFilter]);
 
   function stepRange(direction: -1 | 1) {
     if (mode === "week") {
@@ -191,7 +202,7 @@ export function WeeklyCalendar({
   const mobileDays = mobileShowAll ? weekDays : [selectedDay];
 
   function updateLocalState(classId: string, nextState: ClassState) {
-    setItems((prev) => prev.map((c) => (c.id === classId ? { ...c, state: nextState } : c)));
+    setStateOverrides((prev) => ({ ...prev, [classId]: nextState }));
     setSelectedClass((prev) =>
       prev && prev.id === classId ? { ...prev, state: nextState } : prev,
     );
@@ -304,10 +315,7 @@ export function WeeklyCalendar({
                               title={item.state}
                             />
                           </span>
-                          <p className="calendar-session-title">
-                            {item.courseCode ? `${item.courseCode} · ` : ""}
-                            {item.title}
-                          </p>
+                          <p className="calendar-session-title">{formatClassLabel(item)}</p>
                           <span className="calendar-session-meta">
                             <span>{item.room ?? "TBA"}</span>
                             <span>
@@ -393,10 +401,7 @@ export function WeeklyCalendar({
                         {item.state}
                       </span>
                     </span>
-                    <p className="calendar-session-title">
-                      {item.courseCode ? `${item.courseCode} · ` : ""}
-                      {item.title}
-                    </p>
+                    <p className="calendar-session-title">{formatClassLabel(item)}</p>
                     <span className="calendar-session-meta">
                       <span>Room: {item.room ?? "TBA"}</span>
                       <span>

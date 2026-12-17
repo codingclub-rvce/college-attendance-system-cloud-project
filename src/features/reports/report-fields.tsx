@@ -41,10 +41,14 @@ function useFieldValue(defaultValue: string) {
   return { field, value, setValue, resetting };
 }
 
-/** The admin wrapper carries the theme tokens, so menus open inside it instead of on <body>. */
+/** Portal menus inside the nearest dialog/drawer layer (or themed wrapper) so modal pointer-events stay interactive. */
 function usePortalRoot(field: { current: HTMLElement | null }) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
-  const capture = () => setRoot(field.current?.closest<HTMLElement>(".website") ?? null);
+  const capture = () =>
+    setRoot(
+      field.current?.closest<HTMLElement>(".drawer-content, .roster-dialog, dialog, .website") ??
+        null,
+    );
   return { root, capture };
 }
 

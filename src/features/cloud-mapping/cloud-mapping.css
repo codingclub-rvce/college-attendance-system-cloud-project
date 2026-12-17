@@ -1,0 +1,156 @@
+.cloud-map-stack {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.cloud-inline-eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cloud-probe-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.cloud-probe-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--raised);
+  font: 400 0.84rem / 1.4 var(--mono);
+}
+
+.cloud-runtime-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  color: var(--muted);
+  font: 400 0.82rem / 1.5 var(--mono);
+}
+
+.cloud-unit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cloud-unit-tab {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 0.82rem / 1 var(--wide);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.cloud-unit-tab[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+.cloud-unit-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.cloud-unit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.cloud-folder-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cloud-folder-pill {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--raised);
+  color: var(--muted);
+  font: 400 0.74rem / 1.3 var(--mono);
+}
+
+.cloud-estimator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.875rem;
+}
+
+.cloud-estimator-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.cloud-stat-box {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--raised);
+}
+
+.cloud-stat-box span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.cloud-stat-box strong {
+  font: 700 1.2rem / 1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cloud-stat-box small {
+  color: var(--muted);
+  font: 400 0.75rem / 1.35 var(--mono);
+}
+
+.cloud-code-ref {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font: 400 0.76rem / 1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .cloud-unit-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 0.25rem;
+  }
+
+  .cloud-unit-tab {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+}
