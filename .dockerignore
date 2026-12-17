@@ -1,0 +1,31 @@
+# Keep the build context small and free of secrets, local data, and generated output.
+# The image installs dependencies and builds inside Docker.
+**/node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets and local configuration. Pass runtime values with compose or -e, never bake them in.
+.env
+.env.*
+!.env.example
+
+# Student data and generated third-party files (the OCR model is fetched with FETCH_OCR_MODEL=true).
+samples
+models
+public/ort
+
+# Source-control, editor, agent, and documentation files the image does not need.
+.git
+.github
+.agents
+.idea
+.vscode
+.DS_Store
+docs
+training
+Dockerfile
+.dockerignore
+docker-compose.yml

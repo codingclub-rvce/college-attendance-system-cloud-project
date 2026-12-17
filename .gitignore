@@ -1,0 +1,27 @@
+# Dependencies and generated build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment files; retain only the safe example
+.env*
+!.env.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Drizzle migration files and metadata are source and should be committed.
+
+# Local card photos for OCR testing; contain member data, never commit.
+/samples/
+
+# Third-party OCR model files fetched by npm run ocr:fetch-model.
+/models/
+/public/ort/

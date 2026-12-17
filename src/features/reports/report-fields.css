@@ -1,0 +1,138 @@
+.report-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.report-field-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--raised);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-date-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem;
+}
+
+.report-date-entry .report-field-trigger {
+  justify-content: center;
+  min-width: 2.75rem;
+}
+
+.report-date-entry input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.report-field-trigger:is(:hover, [data-state="open"]) {
+  border-color: var(--muted);
+}
+
+.report-field-trigger svg {
+  flex: none;
+}
+
+.report-field-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-field-menu {
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 0.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.875rem;
+}
+
+.report-select-menu {
+  width: var(--radix-select-trigger-width);
+  max-height: min(18rem, var(--radix-select-content-available-height));
+  overflow-y: auto;
+}
+
+.report-field-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.3rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.report-field-option[data-highlighted] {
+  outline: 1px solid var(--line-strong);
+  outline-offset: -1px;
+  background: var(--raised);
+}
+
+.report-field-option svg {
+  flex: none;
+}
+
+.report-calendar-menu {
+  --rdp-accent-color: var(--fg);
+  --rdp-accent-background-color: var(--raised);
+  --rdp-day-width: clamp(2rem, 10vw, 2.5rem);
+  --rdp-day-height: 2.5rem;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: var(--rdp-day-height);
+  max-width: calc(100vw - 1rem);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: 0.65rem;
+}
+
+.report-calendar-menu .rdp-root {
+  --rdp-accent-color: var(--fg);
+  --rdp-accent-background-color: var(--raised);
+  --rdp-day-width: clamp(2rem, 10vw, 2.5rem);
+  --rdp-day-height: 2.5rem;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: var(--rdp-day-height);
+}
+
+.report-calendar-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .report-field-menu[data-state="open"] {
+    animation: report-menu-in 130ms ease-out;
+  }
+}
+
+@keyframes report-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

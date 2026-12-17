@@ -1,0 +1,404 @@
+/*
+ * Membership verification page. It reuses the Student ID scanner's "cold steel" theme (scan.css:
+ * tokens, camera well, buttons, result card, ascii-reveal) so the barcode, OCR and manual modes
+ * look and behave as one tool. Only layout and the manual form live here.
+ */
+
+.sx.verify-theme {
+  min-height: 100dvh;
+}
+
+.verify-page-shell.sx-main {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  width: min(100%, 38rem);
+  gap: 14px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px
+    calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- header and mode choice ---------- */
+
+.verify-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.verify-bar .sx-brand {
+  flex: 1 1 auto;
+}
+.verify-college {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.verify-bar .sx-title {
+  font-size: clamp(15px, 4.4vw, 20px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.verify-entry-fields {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.result-member-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 500 16px/1.5 var(--mono);
+}
+.verify-theme .verify-theme-switch {
+  flex-shrink: 0;
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.verify-theme .verify-modes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.verify-modes .sx-seg-btn {
+  padding-inline: 6px;
+}
+@media (max-width: 28rem) {
+  .verify-modes .sx-seg-btn {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+}
+
+.verify-hint {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font: 400 12px/1.5 var(--mono);
+  text-wrap: pretty;
+}
+
+/* ---------- camera inside the page ---------- */
+
+.verify-theme .sx-well.is-embedded {
+  margin-inline: 0;
+  aspect-ratio: auto;
+  /* Short enough on a phone that the result below stays in view while scanning. */
+  height: clamp(260px, 40dvh, 600px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+@media (min-width: 700px) {
+  .verify-theme .sx-well.is-embedded {
+    height: clamp(340px, 60dvh, 640px);
+  }
+}
+.verify-theme .sx-well.is-embedded .sx-tag-toast {
+  top: 12px;
+}
+
+/* A barcode runs wide and short: its guide sits across the middle of the frame. */
+.verify-theme .sx-guide.is-barcode {
+  left: 3%;
+  right: 3%;
+  top: 34%;
+  height: 32%;
+}
+
+/* The start button belongs to the page here, not to a bar fixed to the screen edge. */
+.verify-theme .sx-actions {
+  position: static;
+  padding: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---------- manual entry ---------- */
+
+.verify-panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 var(--hi),
+    0 24px 48px -32px var(--shade);
+}
+
+.type-selector-group,
+.form-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.type-label,
+.input-field-label {
+  padding: 0;
+  color: var(--faint);
+  font: 400 13px/1.3 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.radio-options {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+.radio-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  font: 400 14px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.radio-label input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.radio-label:has(input:checked) {
+  background: var(--metal);
+  color: var(--metal-fg);
+}
+.radio-label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--sunken);
+  color: var(--fg);
+  caret-color: var(--accent);
+  font: 500 17px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: border-color 0.18s ease;
+}
+.text-input::placeholder {
+  color: var(--faint);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.text-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+.text-input.input-error {
+  border-color: var(--danger);
+}
+.error-message {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.verify-submit {
+  width: 100%;
+  flex: none;
+}
+.verify-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ---------- result ---------- */
+
+.result-container {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.result-container:empty {
+  display: none;
+}
+
+.verify-result.is-loading,
+.verify-result.is-waiting {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.verify-result .status-badge {
+  letter-spacing: inherit;
+}
+.verify-result.is-active .status-badge {
+  color: var(--accent);
+}
+.verify-result.is-alumni .status-badge {
+  color: var(--warn);
+}
+.verify-result.is-nomatch .status-badge {
+  color: var(--muted);
+}
+.result-heading {
+  margin: 0;
+  font: 500 15px/1.3 var(--wide);
+}
+.result-subtext {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.verify-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 0;
+  overflow-wrap: anywhere;
+}
+
+.verify-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.verify-unavailable {
+  align-items: flex-start;
+}
+.verify-unavailable p {
+  margin: 4px 0 0;
+}
+.verify-unavailable .sx-link {
+  margin-top: 8px;
+}
+.request-id-tag {
+  color: var(--muted);
+  font: 400 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.verify-footer-note {
+  margin: 0;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.verify-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: bottom;
+}
+
+.sx-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 13px/1 var(--wide);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sx-secondary:hover {
+  background: var(--raised);
+}
+
+.event-attendance-action {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.timetable-section {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.timetable-heading {
+  margin: 0;
+  color: var(--faint);
+  font: 400 12px / 1.3 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.timetable-list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timetable-item {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sunken);
+}
+
+.timetable-item-title {
+  font: 600 14px / 1.35 var(--wide);
+  color: var(--fg);
+}
+
+.timetable-item-meta {
+  color: var(--muted);
+  font: 400 12px / 1.45 var(--mono);
+}

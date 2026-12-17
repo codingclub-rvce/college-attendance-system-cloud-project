@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: college_attendance
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-dev-password}
+    volumes:
+      - college_attendance_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d college_attendance"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      target: deps
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres-dev-password}@postgres:5432/college_attendance
+    volumes:
+      - ./drizzle:/app/drizzle:ro
+      - ./drizzle.config.ts:/app/drizzle.config.ts:ro
+      - ./scripts:/app/scripts:ro
+    command:
+      [
+        "sh",
+        "-c",
+        'npx drizzle-kit migrate && ([ "${SEED_DEMO:-false}" = "true" ] && node scripts/seed-demo.mjs --confirm || true)',
+      ]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      args:
+        FETCH_OCR_MODEL: ${FETCH_OCR_MODEL:-false}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres-dev-password}@postgres:5432/college_attendance
+      DATABASE_POOL_MAX: 10
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      STUDENT_ID_OCR_ENABLED: ${FETCH_OCR_MODEL:-false}
+      STUDENT_ID_OCR_MODEL_DIR: /app/models/student-id-ocr
+    ports:
+      - "${PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  college_attendance_pgdata:

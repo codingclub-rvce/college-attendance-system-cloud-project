@@ -1,0 +1,1670 @@
+{
+  "id": "78395ff4-a9fd-4017-b728-a0f87f92a264",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.api_rate_limits": {
+      "name": "api_rate_limits",
+      "schema": "",
+      "columns": {
+        "bucket": {
+          "name": "bucket",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "window_started_at": {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requests": {
+          "name": "requests",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "api_rate_limits_bucket_check": {
+          "name": "api_rate_limits_bucket_check",
+          "value": "\"api_rate_limits\".\"bucket\" ~ '^[a-f0-9]{64}$'"
+        },
+        "api_rate_limits_requests_check": {
+          "name": "api_rate_limits_requests_check",
+          "value": "\"api_rate_limits\".\"requests\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.attendance": {
+      "name": "attendance",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "class_session_id": {
+          "name": "class_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scanner_session_id": {
+          "name": "scanner_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "checked_in_at": {
+          "name": "checked_in_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "input_method": {
+          "name": "input_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_status_at_checkin": {
+          "name": "student_status_at_checkin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'recorded'"
+        },
+        "state_changed_at": {
+          "name": "state_changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "attendance_student_checked_in_idx": {
+          "name": "attendance_student_checked_in_idx",
+          "columns": [
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "checked_in_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attendance_class_checked_in_idx": {
+          "name": "attendance_class_checked_in_idx",
+          "columns": [
+            {
+              "expression": "class_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "checked_in_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "attendance_student_id_students_id_fk": {
+          "name": "attendance_student_id_students_id_fk",
+          "tableFrom": "attendance",
+          "tableTo": "students",
+          "columnsFrom": ["student_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "attendance_class_session_id_class_sessions_id_fk": {
+          "name": "attendance_class_session_id_class_sessions_id_fk",
+          "tableFrom": "attendance",
+          "tableTo": "class_sessions",
+          "columnsFrom": ["class_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "attendance_scanner_session_class_fk": {
+          "name": "attendance_scanner_session_class_fk",
+          "tableFrom": "attendance",
+          "tableTo": "scanner_sessions",
+          "columnsFrom": ["scanner_session_id", "class_session_id"],
+          "columnsTo": ["id", "class_session_id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "attendance_class_student_unique": {
+          "name": "attendance_class_student_unique",
+          "nullsNotDistinct": false,
+          "columns": ["class_session_id", "student_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "attendance_input_method_check": {
+          "name": "attendance_input_method_check",
+          "value": "\"attendance\".\"input_method\" IN ('student_id_ocr', 'student_id_barcode', 'usn_entry')"
+        },
+        "attendance_student_status_at_checkin_check": {
+          "name": "attendance_student_status_at_checkin_check",
+          "value": "\"attendance\".\"student_status_at_checkin\" IN ('enrolled', 'inactive')"
+        },
+        "attendance_state_check": {
+          "name": "attendance_state_check",
+          "value": "\"attendance\".\"state\" IN ('recorded', 'voided')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.audit_events": {
+      "name": "audit_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_type": {
+          "name": "actor_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_faculty_id": {
+          "name": "actor_faculty_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actor_scanner_session_id": {
+          "name": "actor_scanner_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subject_type": {
+          "name": "subject_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changes": {
+          "name": "changes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "audit_events_roster_receipt_idx": {
+          "name": "audit_events_roster_receipt_idx",
+          "columns": [
+            {
+              "expression": "actor_faculty_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "(\"changes\"->>'receiptKey')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"audit_events\".\"action\" = 'student.import_completed'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "audit_events_subject_history_idx": {
+          "name": "audit_events_subject_history_idx",
+          "columns": [
+            {
+              "expression": "subject_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "occurred_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "audit_events_actor_faculty_id_faculty_accounts_id_fk": {
+          "name": "audit_events_actor_faculty_id_faculty_accounts_id_fk",
+          "tableFrom": "audit_events",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["actor_faculty_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "audit_events_actor_scanner_session_id_scanner_sessions_id_fk": {
+          "name": "audit_events_actor_scanner_session_id_scanner_sessions_id_fk",
+          "tableFrom": "audit_events",
+          "tableTo": "scanner_sessions",
+          "columnsFrom": ["actor_scanner_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "audit_events_action_check": {
+          "name": "audit_events_action_check",
+          "value": "length(trim(\"audit_events\".\"action\")) > 0"
+        },
+        "audit_events_actor_type_check": {
+          "name": "audit_events_actor_type_check",
+          "value": "\"audit_events\".\"actor_type\" IN ('faculty', 'scanner', 'system')"
+        },
+        "audit_events_subject_type_check": {
+          "name": "audit_events_subject_type_check",
+          "value": "length(trim(\"audit_events\".\"subject_type\")) > 0"
+        },
+        "audit_events_actor_shape_check": {
+          "name": "audit_events_actor_shape_check",
+          "value": "(\"audit_events\".\"actor_type\" = 'faculty' AND \"audit_events\".\"actor_faculty_id\" IS NOT NULL AND \"audit_events\".\"actor_scanner_session_id\" IS NULL) OR (\"audit_events\".\"actor_type\" = 'scanner' AND \"audit_events\".\"actor_scanner_session_id\" IS NOT NULL AND \"audit_events\".\"actor_faculty_id\" IS NULL) OR (\"audit_events\".\"actor_type\" = 'system' AND \"audit_events\".\"actor_faculty_id\" IS NULL AND \"audit_events\".\"actor_scanner_session_id\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.class_scanner_access": {
+      "name": "class_scanner_access",
+      "schema": "",
+      "columns": {
+        "class_session_id": {
+          "name": "class_session_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential_version": {
+          "name": "credential_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "changed_by_faculty_id": {
+          "name": "changed_by_faculty_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "class_scanner_access_class_session_id_class_sessions_id_fk": {
+          "name": "class_scanner_access_class_session_id_class_sessions_id_fk",
+          "tableFrom": "class_scanner_access",
+          "tableTo": "class_sessions",
+          "columnsFrom": ["class_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "class_scanner_access_changed_by_faculty_id_faculty_accounts_id_fk": {
+          "name": "class_scanner_access_changed_by_faculty_id_faculty_accounts_id_fk",
+          "tableFrom": "class_scanner_access",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["changed_by_faculty_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "class_scanner_access_password_hash_check": {
+          "name": "class_scanner_access_password_hash_check",
+          "value": "length(trim(\"class_scanner_access\".\"password_hash\")) > 0"
+        },
+        "class_scanner_access_credential_version_check": {
+          "name": "class_scanner_access_credential_version_check",
+          "value": "\"class_scanner_access\".\"credential_version\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.class_sessions": {
+      "name": "class_sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "course_id": {
+          "name": "course_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "course_code": {
+          "name": "course_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "room": {
+          "name": "room",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "starts_at": {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ends_at": {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attendance_opens_at": {
+          "name": "attendance_opens_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attendance_closes_at": {
+          "name": "attendance_closes_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'scheduled'"
+        },
+        "created_by_faculty_id": {
+          "name": "created_by_faculty_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "class_sessions_course_starts_unique": {
+          "name": "class_sessions_course_starts_unique",
+          "columns": [
+            {
+              "expression": "course_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "starts_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"class_sessions\".\"course_id\" IS NOT NULL AND \"class_sessions\".\"state\" <> 'archived'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "class_sessions_starts_at_id_idx": {
+          "name": "class_sessions_starts_at_id_idx",
+          "columns": [
+            {
+              "expression": "starts_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "class_sessions_course_starts_idx": {
+          "name": "class_sessions_course_starts_idx",
+          "columns": [
+            {
+              "expression": "course_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "starts_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "class_sessions_course_id_courses_id_fk": {
+          "name": "class_sessions_course_id_courses_id_fk",
+          "tableFrom": "class_sessions",
+          "tableTo": "courses",
+          "columnsFrom": ["course_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "class_sessions_created_by_faculty_id_faculty_accounts_id_fk": {
+          "name": "class_sessions_created_by_faculty_id_faculty_accounts_id_fk",
+          "tableFrom": "class_sessions",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["created_by_faculty_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "class_sessions_title_check": {
+          "name": "class_sessions_title_check",
+          "value": "length(trim(\"class_sessions\".\"title\")) > 0"
+        },
+        "class_sessions_schedule_check": {
+          "name": "class_sessions_schedule_check",
+          "value": "\"class_sessions\".\"ends_at\" > \"class_sessions\".\"starts_at\""
+        },
+        "class_sessions_attendance_window_check": {
+          "name": "class_sessions_attendance_window_check",
+          "value": "\"class_sessions\".\"attendance_closes_at\" > \"class_sessions\".\"attendance_opens_at\""
+        },
+        "class_sessions_state_check": {
+          "name": "class_sessions_state_check",
+          "value": "\"class_sessions\".\"state\" IN ('scheduled', 'open', 'closed', 'archived')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.course_enrollments": {
+      "name": "course_enrollments",
+      "schema": "",
+      "columns": {
+        "course_id": {
+          "name": "course_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enrolled_at": {
+          "name": "enrolled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "course_enrollments_student_id_idx": {
+          "name": "course_enrollments_student_id_idx",
+          "columns": [
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "course_enrollments_course_id_courses_id_fk": {
+          "name": "course_enrollments_course_id_courses_id_fk",
+          "tableFrom": "course_enrollments",
+          "tableTo": "courses",
+          "columnsFrom": ["course_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "course_enrollments_student_id_students_id_fk": {
+          "name": "course_enrollments_student_id_students_id_fk",
+          "tableFrom": "course_enrollments",
+          "tableTo": "students",
+          "columnsFrom": ["student_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "course_enrollments_course_id_student_id_pk": {
+          "name": "course_enrollments_course_id_student_id_pk",
+          "columns": ["course_id", "student_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.courses": {
+      "name": "courses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "department": {
+          "name": "department",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "semester": {
+          "name": "semester",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "section": {
+          "name": "section",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "room": {
+          "name": "room",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "days_of_week": {
+          "name": "days_of_week",
+          "type": "smallint[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_time": {
+          "name": "start_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end_time": {
+          "name": "end_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "term_start_date": {
+          "name": "term_start_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "term_end_date": {
+          "name": "term_end_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "faculty_account_id": {
+          "name": "faculty_account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "courses_faculty_id_idx": {
+          "name": "courses_faculty_id_idx",
+          "columns": [
+            {
+              "expression": "faculty_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "courses_cohort_idx": {
+          "name": "courses_cohort_idx",
+          "columns": [
+            {
+              "expression": "department",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semester",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "section",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "courses_faculty_account_id_faculty_accounts_id_fk": {
+          "name": "courses_faculty_account_id_faculty_accounts_id_fk",
+          "tableFrom": "courses",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["faculty_account_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "courses_code_check": {
+          "name": "courses_code_check",
+          "value": "length(trim(\"courses\".\"code\")) > 0"
+        },
+        "courses_title_check": {
+          "name": "courses_title_check",
+          "value": "length(trim(\"courses\".\"title\")) > 0"
+        },
+        "courses_department_check": {
+          "name": "courses_department_check",
+          "value": "\"courses\".\"department\" IS NULL OR \"courses\".\"department\" IN ('Aerospace Engineering', 'Biotechnology', 'Chemical Engineering', 'Civil Engineering', 'Computer Science and Engineering', 'Computer Science and Engineering (Artificial Intelligence & Machine Learning)', 'Computer Science and Engineering (Cyber Security)', 'Computer Science and Engineering (Data Science)', 'Electrical and Electronics Engineering', 'Electronics and Communication Engineering', 'Electronics and Instrumentation Engineering', 'Electronics and Telecommunication Engineering', 'Industrial Engineering and Management', 'Information Science and Engineering', 'Mechanical Engineering')"
+        },
+        "courses_semester_check": {
+          "name": "courses_semester_check",
+          "value": "\"courses\".\"semester\" IS NULL OR (\"courses\".\"semester\" >= 1 AND \"courses\".\"semester\" <= 8)"
+        },
+        "courses_section_check": {
+          "name": "courses_section_check",
+          "value": "\"courses\".\"section\" IS NULL OR (length(trim(\"courses\".\"section\")) > 0 AND length(trim(\"courses\".\"section\")) <= 10)"
+        },
+        "courses_days_of_week_check": {
+          "name": "courses_days_of_week_check",
+          "value": "coalesce(cardinality(\"courses\".\"days_of_week\"), 0) > 0 AND \"courses\".\"days_of_week\" <@ ARRAY[0,1,2,3,4,5,6]::smallint[]"
+        },
+        "courses_start_time_check": {
+          "name": "courses_start_time_check",
+          "value": "\"courses\".\"start_time\" ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'"
+        },
+        "courses_end_time_check": {
+          "name": "courses_end_time_check",
+          "value": "\"courses\".\"end_time\" ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' AND \"courses\".\"end_time\" > \"courses\".\"start_time\""
+        },
+        "courses_term_dates_check": {
+          "name": "courses_term_dates_check",
+          "value": "\"courses\".\"term_end_date\" >= \"courses\".\"term_start_date\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.faculty_accounts": {
+      "name": "faculty_accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "employee_id": {
+          "name": "employee_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "department": {
+          "name": "department",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "authorization_version": {
+          "name": "authorization_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "faculty_accounts_email_unique": {
+          "name": "faculty_accounts_email_unique",
+          "nullsNotDistinct": false,
+          "columns": ["email"]
+        },
+        "faculty_accounts_employee_id_unique": {
+          "name": "faculty_accounts_employee_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["employee_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "faculty_accounts_email_check": {
+          "name": "faculty_accounts_email_check",
+          "value": "length(trim(\"faculty_accounts\".\"email\")) > 0 AND \"faculty_accounts\".\"email\" = lower(trim(\"faculty_accounts\".\"email\"))"
+        },
+        "faculty_accounts_full_name_check": {
+          "name": "faculty_accounts_full_name_check",
+          "value": "length(trim(\"faculty_accounts\".\"full_name\")) > 0"
+        },
+        "faculty_accounts_employee_id_check": {
+          "name": "faculty_accounts_employee_id_check",
+          "value": "\"faculty_accounts\".\"employee_id\" IS NULL OR (length(trim(\"faculty_accounts\".\"employee_id\")) > 0 AND \"faculty_accounts\".\"employee_id\" = upper(trim(\"faculty_accounts\".\"employee_id\")))"
+        },
+        "faculty_accounts_department_check": {
+          "name": "faculty_accounts_department_check",
+          "value": "\"faculty_accounts\".\"department\" IS NULL OR \"faculty_accounts\".\"department\" IN ('Aerospace Engineering', 'Biotechnology', 'Chemical Engineering', 'Civil Engineering', 'Computer Science and Engineering', 'Computer Science and Engineering (Artificial Intelligence & Machine Learning)', 'Computer Science and Engineering (Cyber Security)', 'Computer Science and Engineering (Data Science)', 'Electrical and Electronics Engineering', 'Electronics and Communication Engineering', 'Electronics and Instrumentation Engineering', 'Electronics and Telecommunication Engineering', 'Industrial Engineering and Management', 'Information Science and Engineering', 'Mechanical Engineering')"
+        },
+        "faculty_accounts_password_hash_check": {
+          "name": "faculty_accounts_password_hash_check",
+          "value": "length(trim(\"faculty_accounts\".\"password_hash\")) > 0"
+        },
+        "faculty_accounts_authorization_version_check": {
+          "name": "faculty_accounts_authorization_version_check",
+          "value": "\"faculty_accounts\".\"authorization_version\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.faculty_login_attempts": {
+      "name": "faculty_login_attempts",
+      "schema": "",
+      "columns": {
+        "bucket": {
+          "name": "bucket",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "window_started_at": {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "blocked_until": {
+          "name": "blocked_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "faculty_login_attempts_bucket_check": {
+          "name": "faculty_login_attempts_bucket_check",
+          "value": "\"faculty_login_attempts\".\"bucket\" ~ '^[a-f0-9]{64}$'"
+        },
+        "faculty_login_attempts_attempts_check": {
+          "name": "faculty_login_attempts_attempts_check",
+          "value": "\"faculty_login_attempts\".\"attempts\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.faculty_sessions": {
+      "name": "faculty_sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "faculty_account_id": {
+          "name": "faculty_account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "authorization_version": {
+          "name": "authorization_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "faculty_sessions_account_id_idx": {
+          "name": "faculty_sessions_account_id_idx",
+          "columns": [
+            {
+              "expression": "faculty_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "faculty_sessions_expiry_idx": {
+          "name": "faculty_sessions_expiry_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "faculty_sessions_faculty_account_id_faculty_accounts_id_fk": {
+          "name": "faculty_sessions_faculty_account_id_faculty_accounts_id_fk",
+          "tableFrom": "faculty_sessions",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["faculty_account_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "faculty_sessions_token_hash_unique": {
+          "name": "faculty_sessions_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": ["token_hash"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "faculty_sessions_authorization_version_check": {
+          "name": "faculty_sessions_authorization_version_check",
+          "value": "\"faculty_sessions\".\"authorization_version\" > 0"
+        },
+        "faculty_sessions_token_hash_check": {
+          "name": "faculty_sessions_token_hash_check",
+          "value": "\"faculty_sessions\".\"token_hash\" ~ '^[a-f0-9]{64}$'"
+        },
+        "faculty_sessions_expiry_check": {
+          "name": "faculty_sessions_expiry_check",
+          "value": "\"faculty_sessions\".\"expires_at\" > \"faculty_sessions\".\"created_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.scanner_sessions": {
+      "name": "scanner_sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "class_session_id": {
+          "name": "class_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operator_label": {
+          "name": "operator_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "faculty_account_id": {
+          "name": "faculty_account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_digest": {
+          "name": "token_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "credential_version": {
+          "name": "credential_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "scanner_sessions_token_digest_unique": {
+          "name": "scanner_sessions_token_digest_unique",
+          "columns": [
+            {
+              "expression": "token_digest",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"scanner_sessions\".\"token_digest\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "scanner_sessions_faculty_class_unique": {
+          "name": "scanner_sessions_faculty_class_unique",
+          "columns": [
+            {
+              "expression": "class_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "faculty_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"scanner_sessions\".\"faculty_account_id\" IS NOT NULL AND \"scanner_sessions\".\"revoked_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "scanner_sessions_class_created_id_idx": {
+          "name": "scanner_sessions_class_created_id_idx",
+          "columns": [
+            {
+              "expression": "class_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "scanner_sessions_class_session_id_class_sessions_id_fk": {
+          "name": "scanner_sessions_class_session_id_class_sessions_id_fk",
+          "tableFrom": "scanner_sessions",
+          "tableTo": "class_sessions",
+          "columnsFrom": ["class_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scanner_sessions_faculty_account_id_faculty_accounts_id_fk": {
+          "name": "scanner_sessions_faculty_account_id_faculty_accounts_id_fk",
+          "tableFrom": "scanner_sessions",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["faculty_account_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "scanner_sessions_id_class_unique": {
+          "name": "scanner_sessions_id_class_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "class_session_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "scanner_sessions_operator_label_check": {
+          "name": "scanner_sessions_operator_label_check",
+          "value": "length(trim(\"scanner_sessions\".\"operator_label\")) > 0"
+        },
+        "scanner_sessions_credential_version_check": {
+          "name": "scanner_sessions_credential_version_check",
+          "value": "\"scanner_sessions\".\"credential_version\" >= 0"
+        },
+        "scanner_sessions_expiry_check": {
+          "name": "scanner_sessions_expiry_check",
+          "value": "\"scanner_sessions\".\"expires_at\" > \"scanner_sessions\".\"created_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.students": {
+      "name": "students",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "usn": {
+          "name": "usn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "department": {
+          "name": "department",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "semester": {
+          "name": "semester",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "section": {
+          "name": "section",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "graduation_year": {
+          "name": "graduation_year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'enrolled'"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by_faculty_id": {
+          "name": "created_by_faculty_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "students_dept_sem_sec_id_idx": {
+          "name": "students_dept_sem_sec_id_idx",
+          "columns": [
+            {
+              "expression": "department",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semester",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "section",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "students_grad_year_id_idx": {
+          "name": "students_grad_year_id_idx",
+          "columns": [
+            {
+              "expression": "graduation_year",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "students_full_name_trgm_idx": {
+          "name": "students_full_name_trgm_idx",
+          "columns": [
+            {
+              "expression": "lower(\"full_name\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "students_usn_trgm_idx": {
+          "name": "students_usn_trgm_idx",
+          "columns": [
+            {
+              "expression": "\"usn\" gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "students_student_id_trgm_idx": {
+          "name": "students_student_id_trgm_idx",
+          "columns": [
+            {
+              "expression": "\"student_id\" gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "students_created_by_faculty_id_faculty_accounts_id_fk": {
+          "name": "students_created_by_faculty_id_faculty_accounts_id_fk",
+          "tableFrom": "students",
+          "tableTo": "faculty_accounts",
+          "columnsFrom": ["created_by_faculty_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "students_usn_unique": {
+          "name": "students_usn_unique",
+          "nullsNotDistinct": false,
+          "columns": ["usn"]
+        },
+        "students_student_id_unique": {
+          "name": "students_student_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["student_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "students_full_name_check": {
+          "name": "students_full_name_check",
+          "value": "length(trim(\"students\".\"full_name\")) > 0"
+        },
+        "students_usn_check": {
+          "name": "students_usn_check",
+          "value": "\"students\".\"usn\" IS NULL OR (length(trim(\"students\".\"usn\")) > 0 AND \"students\".\"usn\" = upper(trim(\"students\".\"usn\")))"
+        },
+        "students_student_id_check": {
+          "name": "students_student_id_check",
+          "value": "length(trim(\"students\".\"student_id\")) > 0 AND \"students\".\"student_id\" = upper(trim(\"students\".\"student_id\"))"
+        },
+        "students_department_check": {
+          "name": "students_department_check",
+          "value": "\"students\".\"department\" IS NULL OR \"students\".\"department\" IN ('Aerospace Engineering', 'Biotechnology', 'Chemical Engineering', 'Civil Engineering', 'Computer Science and Engineering', 'Computer Science and Engineering (Artificial Intelligence & Machine Learning)', 'Computer Science and Engineering (Cyber Security)', 'Computer Science and Engineering (Data Science)', 'Electrical and Electronics Engineering', 'Electronics and Communication Engineering', 'Electronics and Instrumentation Engineering', 'Electronics and Telecommunication Engineering', 'Industrial Engineering and Management', 'Information Science and Engineering', 'Mechanical Engineering')"
+        },
+        "students_semester_check": {
+          "name": "students_semester_check",
+          "value": "\"students\".\"semester\" IS NULL OR (\"students\".\"semester\" >= 1 AND \"students\".\"semester\" <= 8)"
+        },
+        "students_section_check": {
+          "name": "students_section_check",
+          "value": "\"students\".\"section\" IS NULL OR (length(trim(\"students\".\"section\")) > 0 AND length(trim(\"students\".\"section\")) <= 10)"
+        },
+        "students_graduation_year_check": {
+          "name": "students_graduation_year_check",
+          "value": "\"students\".\"graduation_year\" IS NULL OR \"students\".\"graduation_year\" > 0"
+        },
+        "students_email_check": {
+          "name": "students_email_check",
+          "value": "\"students\".\"email\" IS NULL OR length(trim(\"students\".\"email\")) > 0"
+        },
+        "students_phone_check": {
+          "name": "students_phone_check",
+          "value": "\"students\".\"phone\" IS NULL OR length(trim(\"students\".\"phone\")) > 0"
+        },
+        "students_status_check": {
+          "name": "students_status_check",
+          "value": "\"students\".\"status\" IN ('enrolled', 'inactive')"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

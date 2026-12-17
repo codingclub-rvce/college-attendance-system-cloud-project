@@ -1,0 +1,57 @@
+/* Emblems: the default theme is dark, so the light-ink file shows unless the page is light. */
+.brand-img {
+  display: inline-block;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+.brand-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.brand-img .brand-ink-dark {
+  display: none;
+}
+@media (prefers-color-scheme: light) {
+  .sx:not([data-theme="dark"]) .brand-img .brand-ink-dark {
+    display: block;
+  }
+  .sx:not([data-theme="dark"]) .brand-img .brand-ink-light {
+    display: none;
+  }
+}
+.sx[data-theme="light"] .brand-img .brand-ink-dark {
+  display: block;
+}
+.sx[data-theme="light"] .brand-img .brand-ink-light {
+  display: none;
+}
+
+.brand-college-hero {
+  width: clamp(5rem, 18vw, 6.5rem);
+}
+
+.brand-college-mark-sm {
+  width: 1.75rem;
+}
+.brand-college-mark-md {
+  width: 2.25rem;
+}
+.brand-college-mark-lg {
+  width: 3rem;
+}
+
+.brand-college {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.brand-college-emblem {
+  width: 2rem;
+  opacity: 0.85;
+}

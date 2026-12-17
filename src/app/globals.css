@@ -1,0 +1,284 @@
+:root {
+  /* Current palette is provisional pending lead review. */
+  --color-bg-base: #060b1a;
+  --color-bg-surface: #0b152d;
+  --color-bg-card: #0e1b38;
+  --color-border-subtle: rgba(59, 130, 246, 0.15);
+  --color-border-default: rgba(59, 130, 246, 0.3);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+  --color-accent-blue: #2563eb;
+  --color-accent-blue-hover: #1d4ed8;
+  --color-status-success: #10b981;
+  --color-status-warning: #f59e0b;
+  --color-status-error: #ef4444;
+  --color-focus-ring: var(--color-text-primary);
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.6;
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-label: 0.06em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.site-shell {
+  display: grid;
+  gap: var(--space-10);
+  width: min(100%, 50rem);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+  padding-block: var(--space-16);
+}
+
+.page-header {
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.eyebrow,
+.panel-label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.page-header .eyebrow {
+  color: var(--color-accent-blue);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+}
+
+h2 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.page-intro,
+.info-panel > p:last-child,
+.health-panel > div > p:last-child {
+  margin-bottom: 0;
+  color: var(--color-text-secondary);
+}
+
+.page-intro {
+  max-width: 42rem;
+  margin-top: var(--space-3);
+}
+
+.foundation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--space-5);
+}
+
+.info-panel,
+.health-panel {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.info-panel {
+  padding: var(--space-6);
+  background-color: var(--color-bg-card);
+}
+
+.info-panel > p:last-child,
+.health-panel > div > p:last-child {
+  font-size: var(--font-size-sm);
+}
+
+.health-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  background-color: var(--color-bg-surface);
+}
+
+.health-link {
+  display: inline-flex;
+  min-height: 3rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent-blue);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.health-link:hover {
+  background-color: var(--color-accent-blue-hover);
+}
+
+.auth-shell {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100% - 2rem, 30rem);
+  margin: 0 auto;
+  padding-block: clamp(var(--space-10), 12vh, var(--space-16));
+}
+
+.auth-shell h1,
+.auth-shell p {
+  margin-bottom: 0;
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.auth-form label {
+  margin-top: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.auth-form input {
+  min-height: 3rem;
+  width: 100%;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.auth-form input:focus-visible {
+  outline-color: var(--color-focus-ring);
+}
+
+.auth-submit {
+  min-height: 3rem;
+  padding-inline: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-blue);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: var(--color-accent-blue-hover);
+}
+
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-message {
+  color: var(--color-status-error);
+}
+
+.auth-back {
+  width: fit-content;
+  color: var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+}
+
+.session-expiry {
+  color: var(--color-text-secondary);
+}
+
+.signout-area {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+@media (max-width: 36rem) {
+  .site-shell {
+    gap: var(--space-8);
+    padding-block: var(--space-10);
+  }
+
+  .health-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .health-link {
+    width: 100%;
+  }
+}
