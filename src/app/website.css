@@ -59,7 +59,7 @@
   margin: 0;
 }
 
-.report-metrics > div {
+.report-metrics > div:not(.ar-overlay) {
   padding: 0.65rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
@@ -2892,7 +2892,7 @@ html:has(.website)::-webkit-scrollbar-corner,
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.report-metrics > div {
+.report-metrics > div:not(.ar-overlay) {
   display: flex;
   flex: 1 1 10rem;
   align-items: baseline;
@@ -2921,7 +2921,7 @@ html:has(.website)::-webkit-scrollbar-corner,
 }
 
 /* ---------- Pass 18: report summary as stat tiles, more Unbounded ---------- */
-.report-metrics > div {
+.report-metrics > div:not(.ar-overlay) {
   flex: 1 1 12rem;
   flex-direction: column-reverse;
   align-items: flex-start;
@@ -3135,7 +3135,7 @@ html:has(.website)::-webkit-scrollbar-corner,
 
 /* ---------- Pass 22: light theme fixes for engraved surfaces ---------- */
 .website .website-badge,
-.report-metrics > div {
+.report-metrics > div:not(.ar-overlay) {
   background: var(--sunken);
 }
 .website[data-theme="light"] .tabs,
