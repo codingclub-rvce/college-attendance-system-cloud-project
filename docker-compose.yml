@@ -8,8 +8,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-dev-password}
     volumes:
       - college_attendance_pgdata:/var/lib/postgresql/data
-    ports:
-      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d college_attendance"]
       interval: 5s
@@ -25,6 +23,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres-dev-password}@postgres:5432/college_attendance
+      DEMO_FACULTY_PASSWORD: ${DEMO_FACULTY_PASSWORD:-}
     volumes:
       - ./drizzle:/app/drizzle:ro
       - ./drizzle.config.ts:/app/drizzle.config.ts:ro
@@ -42,6 +41,7 @@ services:
       context: .
       args:
         FETCH_OCR_MODEL: ${FETCH_OCR_MODEL:-false}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -53,7 +53,8 @@ services:
       STUDENT_ID_OCR_ENABLED: ${FETCH_OCR_MODEL:-false}
       STUDENT_ID_OCR_MODEL_DIR: /app/models/student-id-ocr
     ports:
-      - "${PORT:-3000}:3000"
+      # Loopback only: nginx on the server is the public entry point.
+      - "127.0.0.1:${PORT:-3000}:3000"
     healthcheck:
       test:
         [
