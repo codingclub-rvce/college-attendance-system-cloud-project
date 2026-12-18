@@ -5,7 +5,8 @@ FROM node:${NODE_VERSION} AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY scripts/copy-ort-wasm.mjs scripts/
-RUN ONNXRUNTIME_NODE_INSTALL=skip npm ci
+# onnxruntime-node downloads its native library here; skipping it left the server OCR without libonnxruntime.so.1.
+RUN npm ci
 
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
@@ -39,7 +40,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+# The native ONNX runtime is loaded at run time, so the standalone trace does not always include its binaries.
+COPY --from=builder /app/node_modules/onnxruntime-node ./node_modules/onnxruntime-node
+    COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/scripts ./scripts
